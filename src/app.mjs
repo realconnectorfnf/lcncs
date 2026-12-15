@@ -1,5 +1,5 @@
 // The whole license service as one function: request in, response out. The Node server (server.mjs) and the Vercel
-// function (api/index.mjs) are thin wrappers around it, so both behave identically.
+// function (api/index.js) are thin wrappers around it, so both behave identically.
 import crypto from "node:crypto";
 import { createLicense, revokeLicense, resetInstances, updateLicense, removeInstance, deleteLicense, verifyLicense, discordKeyObject, verifyDiscordRequest, handleDiscordCommand, sendWebhook, describeEvent, maskKey } from "./lib.mjs";
 import { LOGIN_PAGE, DASHBOARD_PAGE } from "./ui.mjs";

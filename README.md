@@ -66,6 +66,12 @@ Open **Admin > License** on their website, paste the key, press Save and check. 
 - The admin page is protected by the admin token only (plus a per-instance request brake). Use a long random token and HTTPS.
 - Tested: the logic, the Neon/Postgres storage (including two sites activating at the same instant), the admin page in a real browser, the Vercel-style entry point called directly, and Discord signature checking with a stand-in key. **Not tested against the real services:** Vercel's routing (`vercel.json` rewrite), real Neon, real Discord (registering the command, the endpoint check, the webhook).
 
+## If Vercel shows "500 FUNCTION_INVOCATION_FAILED"
+
+1. Make sure **Root Directory** is `license-server` (the folder that contains `api/` and `vercel.json`) and Framework Preset is **Other**.
+2. Open `https://your-site.vercel.app/health`. `{"ok":true}` means the function runs. If you see `License service is not configured: ...`, fix the named environment variable (`ADMIN_TOKEN` at least 24 characters, `LICENSE_PRIVATE_KEY` on one line with `\\n` for line breaks) and **Redeploy** (variables only apply to new deployments).
+3. Still failing: Vercel > your project > Logs. The function now logs the real error there.
+
 ## Tests
 
 `npm test` in this folder (9 tests; set `TEST_DATABASE_URL` to a Postgres to include the database test).

@@ -1,5 +1,5 @@
 // The license server as a plain Node program: node src/server.mjs   (settings come from .env, see README.md)
-// Not for Vercel: there, api/index.mjs is used instead (same service, different wrapper).
+// Not for Vercel: there, api/index.js is used instead (same service, different wrapper).
 import http from "node:http";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
