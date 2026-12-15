@@ -44,6 +44,7 @@ export class Store {
     this.data.licenses[row.key] = saved; row.version = saved.version;
     this.save();
   }
+  async delete(key) { const k = normalizeKey(key); if (!this.data.licenses[k]) return false; delete this.data.licenses[k]; this.save(); return true; }
   async list(limit = 200) { return Object.values(this.data.licenses).sort((x, y) => y.createdAt.localeCompare(x.createdAt)).slice(0, limit).map((r) => structuredClone(r)); }
 }
 
@@ -75,6 +76,22 @@ async function change(store, key, fn) {
   throw new Error("busy, try again");
 }
 export const revokeLicense = (store, key, revoked = true) => change(store, key, (r) => { r.revoked = revoked; });
+/** Edit name / note / sites allowed / expiry. expiresAt: ISO string, null = never; extendDays adds days to the current expiry (or to now if none/past). */
+export const updateLicense = (store, key, p = {}, now = new Date()) => change(store, key, (r) => {
+  if (p.name !== undefined) { if (!SAFE_NAME.test(String(p.name))) throw new Error("name: 1-60 characters, letters, numbers, space and _ . @ # - only"); r.name = p.name; }
+  if (p.note !== undefined) r.note = String(p.note).slice(0, 200);
+  if (p.maxInstances !== undefined) { const n = Number(p.maxInstances); if (!Number.isInteger(n) || n < 1 || n > 50) throw new Error("sites: a whole number from 1 to 50"); r.maxInstances = n; }
+  if (p.extendDays !== undefined && p.extendDays !== "") {
+    const d = Number(p.extendDays); if (!Number.isInteger(d) || d < 1 || d > 3650) throw new Error("extend: a whole number of days from 1 to 3650");
+    const base = r.expiresAt && new Date(r.expiresAt) > now ? new Date(r.expiresAt) : now;
+    r.expiresAt = new Date(base.getTime() + d * 86_400_000).toISOString();
+  } else if (p.expiresAt !== undefined) {
+    if (p.expiresAt === null || p.expiresAt === "") r.expiresAt = null;
+    else { const t = new Date(p.expiresAt); if (isNaN(t)) throw new Error("expiry: not a valid date"); r.expiresAt = t.toISOString(); }
+  }
+});
+export const removeInstance = (store, key, instance) => change(store, key, (r) => { delete r.instances[instance]; });
+export const deleteLicense = async (store, key) => { const r = await store.get(key); if (!r) return null; await store.delete(r.key); return r; };
 export const resetInstances = (store, key) => change(store, key, (r) => { r.instances = {}; });
 
 const b64 = (buf) => Buffer.from(buf).toString("base64");
