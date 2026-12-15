@@ -108,7 +108,7 @@ export async function verifyLicense(store, privateKey, req, now = new Date(), ev
   if (!row) return { ok: false, reason: "busy" };
   if (fresh) event({ type: "first_use", row, instance, host: row.instances[instance].host });
   const payload = JSON.stringify({
-    product: "tokenstore", licensee: row.name, instance, nonce,
+    product: "novavault", licensee: row.name, instance, nonce,
     expires: row.expiresAt, issuedAt: now.toISOString(),
     validUntil: new Date(now.getTime() + TOKEN_LIFETIME_HOURS * 3_600_000).toISOString(),
   });
@@ -169,7 +169,7 @@ export async function handleDiscordCommand(store, interaction, opts, now = new D
 /** Posts a line to the Discord webhook (never the full key). Failures are ignored: logging must not break licensing. */
 export async function sendWebhook(url, text, fetchImpl = fetch) {
   if (!url) return;
-  try { await fetchImpl(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "TokenStore licenses", content: text.slice(0, 1900), allowed_mentions: { parse: [] } }) }); } catch { /* ignore */ }
+  try { await fetchImpl(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ username: "NovaVault licenses", content: text.slice(0, 1900), allowed_mentions: { parse: [] } }) }); } catch { /* ignore */ }
 }
 
 export function describeEvent(e) {

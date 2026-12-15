@@ -111,7 +111,7 @@ test("the admin web page is served with a strict content policy and no secrets",
   const handle = createHandler({ store: new Store(null), privateKeyPem: kp.privateKey.export({ type: "pkcs8", format: "pem" }), adminToken: "t".repeat(30) });
   const call = (method, path, body = "", headers = {}) => handle({ method, path, headers: (n) => headers[n.toLowerCase()], body: Buffer.from(body), ip: "1.1.1.1" });
   const page = await call("GET", "/");
-  assert.equal(page.status, 200); assert.match(page.body, /TokenStore licenses/);
+  assert.equal(page.status, 200); assert.match(page.body, /NovaVault licenses/);
   assert.match(page.headers["content-security-policy"], /default-src 'none'/); assert.equal(page.headers["x-frame-options"], "DENY");
   assert.ok(!page.body.includes("t".repeat(30)));
   assert.equal(page.body.includes("innerHTML"), false, "the page must never build HTML from data");

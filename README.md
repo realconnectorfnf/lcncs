@@ -1,4 +1,4 @@
-# TokenStore license server (for the seller)
+# NovaVault license server (for the seller)
 
 **This folder is for you, the seller. Never put it in the zip you give to buyers** (`make-release.bat` / `.sh` in the project folder leaves it out for you).
 
@@ -11,6 +11,8 @@ Two ways to run it. **Option A is recommended**: no server to look after, keys l
 | Needs | free Vercel + Neon accounts | Node.js 20+, a public address with HTTPS |
 | Keys stored in | Neon Postgres | Neon, or a JSON file |
 | Admin page | `https://your-license-site.vercel.app/` | `http://localhost:8787/` (or your domain) |
+
+**Easiest way:** run `SETUP-LICENSE-SITE.bat` (or `./SETUP-LICENSE-SITE.sh`) in the project folder. It does steps 1 and 2 below with questions and tests your Neon string. The manual steps stay here if you prefer them.
 
 ## 1. Make your signing key (once)
 

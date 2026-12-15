@@ -2,7 +2,7 @@
 // and the admin token is only kept in this browser tab (sessionStorage) and sent to the same website as a Bearer header.
 export const ADMIN_PAGE = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex"><title>TokenStore licenses</title>
+<meta name="robots" content="noindex"><title>NovaVault licenses</title>
 <style>
 :root{color-scheme:dark light;--bg:#111318;--card:#1a1d24;--fg:#e8e9ec;--mut:#9aa0ac;--line:#2b303a;--acc:#6aa9ff;--bad:#ff6b6b;--ok:#5fd38d}
 @media (prefers-color-scheme:light){:root{--bg:#f4f5f7;--card:#fff;--fg:#1b1e24;--mut:#5d6573;--line:#dde0e6;--acc:#1f6feb;--bad:#c62828;--ok:#1b7f45}}
@@ -24,7 +24,7 @@ code{font-family:ui-monospace,Consolas,monospace}
 .scroll{overflow-x:auto}
 #msg{min-height:1.4em;margin:6px 0 0}
 </style></head><body><main>
-<h1>TokenStore licenses</h1>
+<h1>NovaVault licenses</h1>
 <div class="card" id="login">
   <label for="tok">Admin token (ADMIN_TOKEN from your .env or Vercel settings)</label>
   <div class="row"><input id="tok" type="password" autocomplete="off"><div><button id="go">Sign in</button></div></div>

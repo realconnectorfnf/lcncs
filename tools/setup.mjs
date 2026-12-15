@@ -24,7 +24,10 @@ const pub = raw.toString("base64");
 
 const envFile = path.join(root, ".env");
 if (!fs.existsSync(envFile)) {
-  const tpl = fs.readFileSync(path.join(root, ".env.example"), "utf8").replace("ADMIN_TOKEN=", "ADMIN_TOKEN=" + crypto.randomBytes(24).toString("hex"));
+  // .env.example normally sits next to this file. If it went missing (some zip tools skip dot-files), a short built-in copy is used so setup never stops here.
+  const fallback = "ADMIN_TOKEN=\nDATABASE_URL=\nPORT=8787\nTRUST_PROXY=\nDISCORD_APP_ID=\nDISCORD_PUBLIC_KEY=\nDISCORD_BOT_TOKEN=\nDISCORD_GUILD_ID=\nDISCORD_ALLOWED_USERS=\nDISCORD_ALLOWED_ROLES=\nDISCORD_WEBHOOK_URL=\n";
+  const example = path.join(root, ".env.example");
+  const tpl = (fs.existsSync(example) ? fs.readFileSync(example, "utf8") : fallback).replace("ADMIN_TOKEN=", "ADMIN_TOKEN=" + crypto.randomBytes(24).toString("hex"));
   fs.writeFileSync(envFile, tpl, { mode: 0o600 });
   console.log("Made .env (fill in the Discord lines when you have them).");
 }

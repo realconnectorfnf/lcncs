@@ -10,7 +10,7 @@ const env = { ...loadEnv(path.join(root, ".env")), ...process.env };
 if (!env.DISCORD_APP_ID || !env.DISCORD_BOT_TOKEN) { console.error("Put DISCORD_APP_ID and DISCORD_BOT_TOKEN in .env first."); process.exit(1); }
 const S = 3, I = 4, STR = (name, description, required = false) => ({ type: 3, name, description, required });
 const command = {
-  name: "license", description: "Manage TokenStore licenses", default_member_permissions: "0", dm_permission: false,
+  name: "license", description: "Manage NovaVault licenses", default_member_permissions: "0", dm_permission: false,
   options: [
     { type: S, name: "create", description: "Make a new license key", options: [STR("name", "Who it is for", true), { type: I, name: "days", description: "Days until it expires (empty = never)", min_value: 1, max_value: 3650 }, { type: I, name: "instances", description: "How many websites may use it (default 1)", min_value: 1, max_value: 50 }, STR("note", "Private note")] },
     { type: S, name: "revoke", description: "Switch a license off", options: [STR("key", "The license key", true)] },
