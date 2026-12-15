@@ -95,6 +95,6 @@ if (where === "vercel") {
 }
 if (where === "own" && await yes("\nStart the license site now?", true)) {
   say("Starting. Press Ctrl+C to stop it.\n");
-  const child = spawn(process.execPath, [path.join(root, "src", "server.mjs")], { stdio: "inherit", cwd: root });
+  const child = spawn(process.execPath, [path.join(root, "src", "local-server.mjs")], { stdio: "inherit", cwd: root });
   child.on("exit", (c) => process.exit(c ?? 0));
 } else { rl.close(); }

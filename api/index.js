@@ -1,9 +1,9 @@
 // Vercel entry point. vercel.json rewrites every address to /api?r=<original path>, and this function hands it to the
-// same service the plain Node server uses (src/app.mjs). It uses Vercel's classic (req, res) signature, which works on
+// same service the plain Node server uses (src/service.mjs). It uses Vercel's classic (req, res) signature, which works on
 // every Vercel Node runtime, and it never lets an error escape: a problem is answered with readable JSON and logged.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createHandler } from "../src/app.mjs";
+import { createHandler } from "../src/service.mjs";
 import { configFromEnv } from "../src/config.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");

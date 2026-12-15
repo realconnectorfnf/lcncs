@@ -1,4 +1,4 @@
 @echo off
 cd /d "%~dp0"
-node src\server.mjs
+node src\local-server.mjs
 pause

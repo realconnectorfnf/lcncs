@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { Store, createLicense, verifyLicense, revokeLicense, resetInstances, handleDiscordCommand, verifyDiscordRequest, discordKeyObject, KEY_RE, maskKey } from "../src/lib.mjs";
-import { createApp } from "../src/server.mjs";
-import { createHandler } from "../src/app.mjs";
+import { createApp } from "../src/local-server.mjs";
+import { createHandler } from "../src/service.mjs";
 import { PgStore } from "../src/pg-store.mjs";
 
 const kp = crypto.generateKeyPairSync("ed25519");
