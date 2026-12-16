@@ -2,8 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { Store, createLicense, verifyLicense, revokeLicense, resetInstances, handleDiscordCommand, verifyDiscordRequest, discordKeyObject, KEY_RE, maskKey } from "../src/lib.mjs";
-import { createApp } from "../src/local-server.mjs";
-import { createHandler } from "../src/service.mjs";
+import { createApp } from "../src/server.mjs";
+import { createHandler } from "../src/app.mjs";
 import { PgStore } from "../src/pg-store.mjs";
 
 const kp = crypto.generateKeyPairSync("ed25519");
@@ -110,26 +110,14 @@ test("the real HTTP server: verify, admin token, discord signature, webhook", as
 test("the admin web page is served with a strict content policy and no secrets", async () => {
   const handle = createHandler({ store: new Store(null), privateKeyPem: kp.privateKey.export({ type: "pkcs8", format: "pem" }), adminToken: "t".repeat(30) });
   const call = (method, path, body = "", headers = {}) => handle({ method, path, headers: (n) => headers[n.toLowerCase()], body: Buffer.from(body), ip: "1.1.1.1" });
-  const root = await call("GET", "/");
-  assert.equal(root.status, 302); assert.equal(root.headers.location, "/admin/login.html");
-  const page = await call("GET", "/admin/login.html");
-  assert.equal(page.status, 200); assert.match(page.body, /Admin token/);
-  const dash = await call("GET", "/admin/dashboard.html");
-  assert.equal(dash.status, 200); assert.equal(dash.body.includes("innerHTML"), false);
+  const page = await call("GET", "/");
+  assert.equal(page.status, 200); assert.match(page.body, /NovaVault licenses/);
   assert.match(page.headers["content-security-policy"], /default-src 'none'/); assert.equal(page.headers["x-frame-options"], "DENY");
   assert.ok(!page.body.includes("t".repeat(30)));
   assert.equal(page.body.includes("innerHTML"), false, "the page must never build HTML from data");
   assert.equal(JSON.parse((await call("GET", "/admin/list", "", { authorization: "Bearer " + "t".repeat(30) })).body).ok, true);
   assert.equal((await call("GET", "/admin/list", "", { authorization: "Bearer nope" })).status, 401);
   assert.equal((await call("GET", "/nothing")).status, 404);
-  const auth = { authorization: "Bearer " + "t".repeat(30) };
-  const made = JSON.parse((await call("POST", "/admin/create", JSON.stringify({ name: "Z", days: 10 }), auth)).body).license;
-  const up = JSON.parse((await call("POST", "/admin/update", JSON.stringify({ key: made.key, name: "Z2", maxInstances: 4, extendDays: 5 }), auth)).body).license;
-  assert.equal(up.name, "Z2"); assert.equal(up.maxInstances, 4); assert.ok(new Date(up.expiresAt) > new Date(made.expiresAt));
-  assert.equal((await call("POST", "/admin/update", JSON.stringify({ key: made.key, maxInstances: 0 }), auth)).status, 400);
-  assert.equal((await call("POST", "/admin/delete", JSON.stringify({ key: made.key }), { authorization: "Bearer x" })).status, 401);
-  assert.equal((await call("POST", "/admin/delete", JSON.stringify({ key: made.key }), auth)).status, 200);
-  assert.equal((await call("POST", "/admin/delete", JSON.stringify({ key: made.key }), auth)).status, 404);
 });
 
 const PG = process.env.TEST_DATABASE_URL;

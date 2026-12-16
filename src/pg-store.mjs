@@ -47,11 +47,6 @@ export class PgStore {
     if (r.rowCount === 0) throw new Conflict("changed");
     row.version += 1;
   }
-  async delete(key) {
-    await this.init();
-    const r = await this.db.query("DELETE FROM licenses WHERE key = $1", [String(key).trim().toUpperCase()]);
-    return r.rowCount > 0;
-  }
   async list(limit = 200) {
     await this.init();
     const r = await this.db.query("SELECT * FROM licenses ORDER BY created_at DESC LIMIT $1", [Math.min(Math.max(limit | 0, 1), 1000)]);

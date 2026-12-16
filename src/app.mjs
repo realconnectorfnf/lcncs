@@ -1,8 +1,8 @@
 // The whole license service as one function: request in, response out. The Node server (server.mjs) and the Vercel
-// function (api/index.js) are thin wrappers around it, so both behave identically.
+// function (api/index.mjs) are thin wrappers around it, so both behave identically.
 import crypto from "node:crypto";
-import { createLicense, revokeLicense, resetInstances, updateLicense, removeInstance, deleteLicense, verifyLicense, discordKeyObject, verifyDiscordRequest, handleDiscordCommand, sendWebhook, describeEvent, maskKey } from "./lib.mjs";
-import { LOGIN_PAGE, DASHBOARD_PAGE } from "./ui.mjs";
+import { createLicense, revokeLicense, resetInstances, verifyLicense, discordKeyObject, verifyDiscordRequest, handleDiscordCommand, sendWebhook, describeEvent, maskKey } from "./lib.mjs";
+import { ADMIN_PAGE } from "./ui.mjs";
 
 const JSON_HEADERS = { "content-type": "application/json", "cache-control": "no-store" };
 const json = (status, obj, extra = {}) => ({ status, headers: { ...JSON_HEADERS, ...extra }, body: JSON.stringify(obj) });
@@ -32,9 +32,7 @@ export function createHandler(cfg, fetchImpl = fetch) {
     try {
       const { method, path, ip } = req;
       if (method === "GET" && path === "/health") return json(200, { ok: true });
-      if (method === "GET" && path === "/admin/login.html") return { status: 200, headers: PAGE_HEADERS, body: LOGIN_PAGE };
-      if (method === "GET" && path === "/admin/dashboard.html") return { status: 200, headers: PAGE_HEADERS, body: DASHBOARD_PAGE };
-      if (method === "GET" && (path === "/" || path === "/admin" || path === "/admin/" || path === "/login" || path === "/login.html")) return { status: 302, headers: { location: "/admin/login.html", "cache-control": "no-store" }, body: "" };
+      if (method === "GET" && (path === "/" || path === "/admin")) return { status: 200, headers: PAGE_HEADERS, body: ADMIN_PAGE };
 
       if (method === "POST" && path === "/v1/verify") {
         if (limited(ip)) return json(429, { ok: false, reason: "rate_limited" });
@@ -57,9 +55,6 @@ export function createHandler(cfg, fetchImpl = fetch) {
         if (path === "/admin/create") { const row = await createLicense(store, j); announce(`🔑 Created license for **${row.name}** (${maskKey(row.key)}) from the admin page or a script`); return finish(json(200, { ok: true, license: row })); }
         if (path === "/admin/revoke") { const r = await revokeLicense(store, j.key, j.revoked !== false); if (r) announce(`${j.revoked === false ? "♻️ Restored" : "⛔ Revoked"} license of **${r.name}** (${maskKey(r.key)})`); return finish(json(r ? 200 : 404, { ok: !!r })); }
         if (path === "/admin/reset") { const r = await resetInstances(store, j.key); if (r) announce(`🔄 Reset the sites of **${r.name}** (${maskKey(r.key)})`); return finish(json(r ? 200 : 404, { ok: !!r })); }
-        if (path === "/admin/update") { const r = await updateLicense(store, j.key, j); if (r) announce(`✏️ Edited license of **${r.name}** (${maskKey(r.key)})`); return finish(json(r ? 200 : 404, { ok: !!r, license: r })); }
-        if (path === "/admin/remove-site") { const r = await removeInstance(store, j.key, String(j.instance ?? "")); if (r) announce(`🧹 Removed a site from **${r.name}** (${maskKey(r.key)})`); return finish(json(r ? 200 : 404, { ok: !!r })); }
-        if (path === "/admin/delete") { const r = await deleteLicense(store, j.key); if (r) announce(`🗑️ Deleted license of **${r.name}** (${maskKey(r.key)})`); return finish(json(r ? 200 : 404, { ok: !!r })); }
         if (path === "/admin/list") return json(200, { ok: true, licenses: await store.list(500) });
       }
       return json(404, { ok: false });

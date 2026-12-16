@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 cd "$(dirname "$0")" || exit 1
-exec node src/local-server.mjs
+exec node src/server.mjs

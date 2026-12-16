@@ -1,7 +1,7 @@
 // Used by make-license.bat (Windows has no good JSON tools in .bat files). Same job as make-license.sh.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { loadEnv } from "../src/local-server.mjs";
+import { loadEnv } from "../src/server.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const env = { ...loadEnv(path.join(root, ".env")), ...process.env };
 const [name, days, sites] = process.argv.slice(2);
